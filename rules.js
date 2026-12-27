@@ -43,6 +43,7 @@ export function replanWeek({week, missed, today, weeksToRace, reason}) {
   }
 
   const sessionName = i => `${names[i]}’s ${labels[week[i].type]}`
+  const verb = (i, singular, plural) => week[i].type === 'intervals' ? plural : singular
   const keys = []
   for (const i of [...missed].sort((a, b) => a - b)) {
     const type = week[i].type
@@ -62,29 +63,25 @@ export function replanWeek({week, missed, today, weeksToRace, reason}) {
       const minutes = Math.min(45, week[first].minutes)
       revised[first] = {type: 'easy', minutes}
       days[first].status = 'changed'
-      note(first, 'R2', `${sessionName(first)} becomes ${minutes} easy ${minutes === 1 ? "minute" : "minutes"}. See how that feels before the next hard day.`)
+      note(first, 'R2', `${sessionName(first)} ${verb(first, 'becomes', 'become')} ${minutes} easy ${minutes === 1 ? "minute" : "minutes"}. See how that feels before the next hard day.`)
     }
   } else if (keys.length) {
     keys.sort((a, b) => hard.indexOf(week[a].type) - hard.indexOf(week[b].type))
     const available = open.filter(i => !hard.includes(revised[i - 1]?.type) && !hard.includes(revised[i + 1]?.type))
     const find = kind => available.find(i => week[i].type === kind)
-    const canRest = revised.filter(s => s.type === 'rest').length > 1
-    const rest = find('rest')
-    const slot = find('easy') ?? (canRest ? rest : undefined)
+    const slot = find('easy') ?? find('rest')
 
     for (const from of keys) {
       const session = sessionName(from)
       if (move) {
-        note(from, 'R4', `Let ${session} go. Only one key session comes back per week, and ${sessionName(move.from)} comes first.`)
+        note(from, 'R4', `Let ${session} go. Only one key session comes back per week, and ${sessionName(move.from)} ${verb(move.from, 'comes', 'come')} first.`)
         continue
       }
       const to = slot ?? (week[from].type === 'long' ? find('intervals') ?? find('tempo') : undefined)
       if (to === undefined) {
         let why = 'Every day you have left is hard or sits next to a hard one.'
         if (!open.length) why = 'There are no days left this week.'
-        else if (rest !== undefined) {
-          why = `${names[rest]} is your last rest day, so keep it free.`
-        } else if (find('strength') !== undefined) {
+        else if (find('strength') !== undefined) {
           why = 'The only days that could fit are reserved for strength sessions.'
         }
         note(from, 'R7', `Let ${session} go. ${why}`)
@@ -99,14 +96,12 @@ export function replanWeek({week, missed, today, weeksToRace, reason}) {
       days[from].ruleId = rule
       const day = names[to]
       if (rule === 'R6') {
-        const verb = replaced === 'intervals' ? 'are' : 'is'
-        const why = rest !== undefined
-          ? 'Your last rest day needs to stay free.'
-          : 'No easy or rest day was available away from hard sessions.'
-        note(to, rule, `${session} takes ${day}, and ${sessionName(to)} ${verb} dropped. ${why}`)
+        note(to, rule, `${session} takes ${day}, and ${sessionName(to)} ${verb(to, 'is', 'are')} dropped. No easy or rest day was available away from hard sessions.`)
       } else {
-        const reason = replaced === 'rest' ? `${day} was a rest day and` : `${sessionName(to)} makes room, and`
-        note(to, rule, `${session} moves to ${day}. ${reason} neither day next to it is hard.`)
+        const why = replaced === 'rest'
+          ? 'Neither day next to it is hard, and the day you missed already gave you a rest day.'
+          : `${sessionName(to)} ${verb(to, 'makes', 'make')} room, and neither day next to it is hard.`
+        note(to, rule, `${session} ${verb(from, 'moves', 'move')} to ${day}. ${why}`)
       }
     }
   }

@@ -15,7 +15,22 @@ test('Prefilled week moves Thursday tempo to Friday', () => {
   assert.deepEqual(result.move, {from: 3, to: 4, replaced: 'rest'})
   assert.deepEqual(result.week.slice(4), [week[3], week[5], week[6]])
   assert.equal(result.newMinutes, result.plannedMinutes)
-  assert.equal(result.notes[0].text, 'Thursday’s tempo moves to Friday. Friday was a rest day and neither day next to it is hard.')
+  assert.equal(result.notes[0].text, 'Thursday’s tempo moves to Friday. Neither day next to it is hard, and the day you missed already gave you a rest day.')
+})
+
+test('R5 moves Tuesday’s intervals to Friday', () => {
+  const result = plan({missed: [1], week: [...week.slice(0, 3), week[2], ...week.slice(4)]})
+  assert.equal(result.notes[0].text, 'Tuesday’s intervals move to Friday. Neither day next to it is hard, and the day you missed already gave you a rest day.')
+})
+
+test('R2 eases Tuesday’s intervals', () => {
+  const result = plan({reason: 'ill', today: 0, missed: []})
+  assert.equal(result.notes[0].text, 'Tuesday’s intervals become 45 easy minutes. See how that feels before the next hard day.')
+})
+
+test('R4 gives Tuesday’s intervals priority over later intervals', () => {
+  const result = plan({missed: [1, 3], week: [...week.slice(0, 3), week[1], ...week.slice(4)]})
+  assert.equal(result.notes[1].text, 'Let Thursday’s intervals go. Only one key session comes back per week, and Tuesday’s intervals come first.')
 })
 
 test('R1 lets rest, easy and strength go', () => {
@@ -158,5 +173,6 @@ test('20,000 seeded weeks preserve past sessions, spacing, minutes and inputs', 
       }
     })
     assert.equal(moved, Number(Boolean(result.move)))
+    if (result.move) assert.ok(result.week.some(session => session.type === 'rest'))
   }
 })
