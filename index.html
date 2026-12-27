@@ -1,2 +1,69 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Placeholder</title></head><body><p>Placeholder</p></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <title>Missed a Workout? Rework Your Training Week</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dosis:wght@600;700;800&amp;family=Encode+Sans+Condensed:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#tool">Skip to the tool</a>
+  <main>
+    <h1>Missed a Workout? Rework Your Training Week</h1>
+    <p class="intro">Mark what you missed to see how your week can shift, or check how to return after a longer break. You can read the rules behind every change below.</p>
+    <div id="tool" role="radiogroup" aria-label="Time away from training">
+      <label><input type="radio" name="mode" value="week" checked>I missed a session this week</label>
+      <label><input type="radio" name="mode" value="gap">I was off for a week or more</label>
+    </div>
+    <section id="week" class="workspace" aria-label="Training week">
+      <div class="editor">
+        <div class="fields">
+          <label>Today is<select id="today" name="today"></select></label>
+          <label>Weeks to race<input id="race" name="race" type="number" min="0" step="any" placeholder="Optional"><span class="error"></span></label>
+          <label>Why<select id="reason" name="reason">
+            <option value="life">Life got in the way</option>
+            <option value="ill">Ill or injured</option>
+          </select></label>
+        </div>
+        <div class="row headings" aria-hidden="true"><span>Day</span><span>Session</span><span>Minutes</span><span>Missed</span></div>
+        <div id="rows"></div>
+      </div>
+      <div class="result">
+        <div id="comparison" aria-live="polite"></div>
+        <button id="copy" type="button">Copy week as text</button>
+        <span id="feedback" role="status"></span>
+      </div>
+    </section>
+    <section id="gap" class="workspace" aria-label="Longer break" hidden>
+      <div class="editor">
+        <label>Days off<input id="off" name="off" type="number" min="1" max="60" value="7" required><span class="error"></span></label>
+        <label>Weeks to race<input id="gapRace" name="gapRace" type="number" min="0" max="30" placeholder="Optional"><span class="error"></span></label>
+        <label>Marathon goal time (h:mm, optional)<input id="goal" name="goal" placeholder="4:00" autocomplete="off"><span class="error"></span></label>
+      </div>
+      <div class="result">
+        <div id="guidance" aria-live="polite"></div>
+        <p><a href="https://us.humankinetics.com/blogs/excerpt/what-to-do-when-your-marathon-training-gets-interrupted">Return to training guidance</a></p>
+        <p><a href="https://doi.org/10.3389/fspor.2022.1096124">Feely, Smyth, Caulfield and Lawlor (2023)</a> studied 292,323 recreational marathon runners on Strava.</p>
+      </div>
+    </section>
+    <section class="rules">
+      <h2>The rules</h2>
+      <ol>
+        <li id="R1"><strong>R1</strong> Let missed easy sessions, strength sessions and rest days go. <a href="https://trainright.com/what-to-do-if-you-missed-training/">Source</a></li>
+        <li id="R2"><strong>R2</strong> If you’re ill or injured, skip missed sessions and turn your first remaining workout into an easy session of up to 45 minutes if it was hard. <span>Our choice</span></li>
+        <li id="R3"><strong>R3</strong> Skip missed sessions in the last two weeks before your race. <a href="https://aitrainingplan.app/en/tools/calculators/training-load/">Source</a></li>
+        <li id="R4"><strong>R4</strong> Bring back at most one key session, choosing long before tempo before intervals. <span>Our choice</span></li>
+        <li id="R5"><strong>R5</strong> Replace the earliest available easy day or, failing that, a rest day, keeping hard sessions apart and at least one day off. <a href="https://www.outsideonline.com/running/training/marathon/how-to-adjust-your-training-schedule-for-conflicts-and-injury/">Source</a></li>
+        <li id="R6"><strong>R6</strong> If there’s no slot, a long run can replace intervals or tempo when neither neighbouring day is hard. <span>Our choice</span></li>
+        <li id="R7"><strong>R7</strong> Let the missed workout go if no day fits. <a href="https://trainright.com/what-to-do-if-you-missed-training/">Source</a></li>
+        <li id="R8"><strong>R8</strong> Keep the weekly total within the plan by cutting the moved session in five-minute steps and skipping it if less than half remains. <span>Our choice</span></li>
+      </ol>
+    </section>
+    <footer>This tool fixes one week with fixed rules. <a href="https://aitrainingplan.app/">AI Training Plan</a> is designed to adapt your plan using your training data.</footer>
+  </main>
+</body>
+</html>
