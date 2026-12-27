@@ -77,6 +77,7 @@ function strip(title, sessions, days, peak) {
     const missedOnly = status === 'missed' && title === 'Reworked'
     const detail = element('span', missedOnly ? '' : labels[type], 'type')
     if (status === 'missed' || status === 'changed') {
+      if (!missedOnly) detail.append(' ')
       detail.append(element('span', status === 'missed' ? 'Missed' : 'Changed', 'status'))
     }
     cell.append(element('strong', names[i].slice(0, 3)), track, detail)
@@ -103,7 +104,12 @@ function updateWeek() {
     return {type, minutes: readNumber(minutes)}
   })
   const weeksToRace = readNumber(get('race'))
-  if (get('week').querySelector('[aria-invalid="true"]')) return
+  get('feedback').textContent = ''
+  get('copy').disabled = Boolean(get('week').querySelector('[aria-invalid="true"]'))
+  if (get('copy').disabled) {
+    get('comparison').textContent = 'Fix the marked field to see your week.'
+    return
+  }
   const result = replanWeek({week, missed, today, weeksToRace, reason: get('reason').value})
   const peak = Math.max(1, ...week.map(s => s.minutes))
   const total = `Planned ${result.plannedMinutes} min, reworked ${result.newMinutes} min`
@@ -127,7 +133,6 @@ function updateWeek() {
     const duration = type === 'rest' ? '' : `, ${minutes} min`
     return `${names[i]}: ${labels[type]}${duration} (${status})`
   }), total].join('\n')
-  get('feedback').textContent = ''
 }
 
 function time(minutes) {
@@ -141,7 +146,10 @@ function updateGap() {
   const match = /^(\d{1,2}):([0-5]\d)$/.exec(value)
   const goalMinutes = match ? Number(match[1]) * 60 + Number(match[2]) : null
   validate(get('goal'), value && !(goalMinutes >= 120 && goalMinutes <= 480) ? 'Enter 2:00–8:00.' : '')
-  if (get('gap').querySelector('[aria-invalid="true"]')) return
+  if (get('gap').querySelector('[aria-invalid="true"]')) {
+    get('guidance').textContent = 'Fix the marked field to see the advice.'
+    return
+  }
   const {level, advice, study, cost} = assessGap({daysOff, weeksToRace, goalMinutes})
   const headings = {resume: 'Resume your plan', ease: 'Ease back in', revise: 'Revisit your goal'}
   if (cost) {
@@ -166,12 +174,15 @@ get('gap').addEventListener('input', updateGap)
 get('tool').addEventListener('change', event => {
   get('week').hidden = event.target.value === 'gap'
   get('gap').hidden = !get('week').hidden
+  document.querySelector('.rules').hidden = get('week').hidden
 })
 get('copy').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(copyText)
+    if (get('copy').disabled) return
     get('feedback').textContent = 'Week copied.'
   } catch {
+    if (get('copy').disabled) return
     get('feedback').textContent = 'Copy failed. Allow clipboard access and try again.'
   }
 })
