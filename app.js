@@ -1,4 +1,4 @@
-import {names, types, replanWeek, assessGap} from './rules.js'
+import {names, types, labels, replanWeek, assessGap} from './rules.js'
 
 const get = id => document.getElementById(id)
 function element(tag, text = '', className = '') {
@@ -23,7 +23,7 @@ const initial = [['rest', 0], ['intervals', 60], ['easy', 45], ['tempo', 50],
 const rows = initial.map(([type, duration], i) => {
   const row = element('div', '', 'row')
   const session = element('select')
-  fill(session, types)
+  fill(session, types.map(type => labels[type]))
   session.value = types.indexOf(type)
   const minutes = element('input')
   minutes.type = 'number'
@@ -69,7 +69,7 @@ function strip(title, sessions, days, peak) {
     const bar = element('div', '', 'bar ' + type)
     bar.style.setProperty('--size', 100 * minutes / peak + '%')
     track.append(bar)
-    const detail = element('span', type, 'type')
+    const detail = element('span', labels[type], 'type')
     if (status === 'missed' || status === 'changed') {
       detail.append(element('span', status === 'missed' ? 'Missed' : 'Changed', 'status'))
     }
@@ -84,10 +84,10 @@ function updateWeek() {
   const today = Number(get('today').value)
   const missed = []
   const week = rows.map(({session, minutes, missed: box}, i) => {
-    box.disabled = i > today
+    const type = types[session.value]
+    box.disabled = i > today || type === 'rest'
     if (box.disabled) box.checked = false
     if (box.checked) missed.push(i)
-    const type = types[session.value]
     minutes.disabled = type === 'rest'
     minutes.min = minutes.disabled ? 0 : 1
     if (minutes.disabled) minutes.value = 0
@@ -99,11 +99,11 @@ function updateWeek() {
   if (get('week').querySelector('[aria-invalid="true"]')) return
   const result = replanWeek({week, missed, today, weeksToRace, reason: get('reason').value})
   const peak = Math.max(1, ...week.map(s => s.minutes))
-  const total = `Planned ${result.plannedMinutes} min · Reworked ${result.newMinutes} min`
+  const total = `Planned ${result.plannedMinutes} min, reworked ${result.newMinutes} min`
   const list = element('ul')
   for (const note of result.notes) {
     const item = element('li', note.text + ' ')
-    const link = element('a', note.ruleId)
+    const link = element('a', 'Rule ' + note.ruleId.slice(1))
     link.href = '#' + note.ruleId
     item.append(link)
     list.append(item)
@@ -115,7 +115,7 @@ function updateWeek() {
     element('p', total, 'total'), list
   )
   copyText = ['Reworked week', ...result.week.map((s, i) =>
-    `${names[i]} — ${s.type}, ${s.minutes} min (${result.days[i].status})`), total].join('\n')
+    `${names[i]}: ${labels[s.type]}, ${s.minutes} min (${result.days[i].status})`), total].join('\n')
   get('feedback').textContent = ''
 }
 
@@ -131,7 +131,7 @@ function updateGap() {
   const goalMinutes = match ? Number(match[1]) * 60 + Number(match[2]) : null
   validate(get('goal'), value && !(goalMinutes >= 120 && goalMinutes <= 480) ? 'Enter 2:00–8:00.' : '')
   if (get('gap').querySelector('[aria-invalid="true"]')) return
-  const {level, lines, cost} = assessGap({daysOff, weeksToRace, goalMinutes})
+  const {level, advice, study, cost} = assessGap({daysOff, weeksToRace, goalMinutes})
   const headings = {resume: 'Resume your plan', ease: 'Ease back in', revise: 'Revisit your goal'}
   if (cost) {
     const range = (low, high) => low === high ? low : low + '–' + high
@@ -140,9 +140,14 @@ function updateGap() {
       const {low, high} = cost.slowerBy
       sentence += ` ${time(goalMinutes)} becomes about ${range(time(goalMinutes + low), time(goalMinutes + high))}.`
     }
-    lines.splice(-1, 0, sentence)
+    study.splice(-1, 0, sentence)
   }
-  get('guidance').replaceChildren(element('h2', headings[level]), ...lines.map(line => element('p', line)))
+  get('guidance').replaceChildren(
+    element('h2', headings[level]),
+    ...advice.map(line => element('p', line)),
+    element('h3', 'What the break may cost'),
+    ...study.map(line => element('p', line))
+  )
 }
 
 get('week').addEventListener('input', updateWeek)

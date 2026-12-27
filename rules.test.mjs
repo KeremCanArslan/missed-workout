@@ -15,6 +15,7 @@ test('Prefilled week moves Thursday tempo to Friday', () => {
   assert.deepEqual(result.move, {from: 3, to: 4, replaced: 'rest'})
   assert.deepEqual(result.week.slice(4), [week[3], week[5], week[6]])
   assert.equal(result.newMinutes, result.plannedMinutes)
+  assert.equal(result.notes[0].text, 'Thursday’s tempo moves to Friday. Friday was a rest day and neither day next to it is hard.')
 })
 
 test('R1 lets rest, easy and strength go', () => {
@@ -39,7 +40,17 @@ test('R4 prioritizes long over tempo over intervals', () => {
   const result = plan({week: [week[6], ...week.slice(1)], missed: [1, 3, 0]})
   assert.equal(result.move.from, 0)
   assert.equal(result.notes.filter(n => n.ruleId === 'R4').length, 2)
-  assert.equal(plan({missed: [1, 3]}).move.from, 3)
+  const both = plan({missed: [1, 3]})
+  assert.equal(both.move.from, 3)
+  assert.equal(both.notes[1].text, 'Let Tuesday’s intervals go. Only one key session comes back per week, and Thursday’s tempo comes first.')
+  assert.deepEqual(both.week[5], week[5])
+})
+
+test('Each missed key session gets R7 when no day fits', () => {
+  const result = plan({week: [week[6], ...week.slice(1)], today: 6, missed: [0, 3, 6]})
+  assert.equal(result.move, null)
+  assert.deepEqual(result.notes.map(n => n.ruleId), ['R7', 'R7', 'R7'])
+  assert.equal(result.notes[0].text, 'Let Monday’s long run go. There are no days left this week.')
 })
 
 test('R5 prefers safe easy days and avoids hard neighbours', () => {
@@ -51,6 +62,7 @@ test('R6 replaces intervals before tempo for a missed long run', () => {
   const result = plan({week: [week[6], week[2], week[3], week[2], week[1], week[2], week[6]], today: 1, missed: [0]})
   assert.deepEqual(result.move, {from: 0, to: 4, replaced: 'intervals'})
   assert.equal(result.notes[0].ruleId, 'R6')
+  assert.equal(result.notes[0].text, 'Monday’s long run takes Friday, and Friday’s intervals are dropped. No easy or rest day was free next to easy days.')
 })
 
 test('R7 leaves Sunday long alone when Saturday was missed', () => {
@@ -76,19 +88,35 @@ test('Invalid inputs', () => {
   }
 })
 
-for (const [days, level, low, high] of [
-  [6, 'resume'], [7, 'ease', 4.25, 4.25], [9, 'ease', 4.25, 4.25],
-  [10, 'revise', 4.25, 4.25], [13, 'revise', 4.25, 4.25],
-  [14, 'revise', 5, 8], [21, 'revise', 5, 8], [28, 'revise', 5, 8]
+for (const [days, level, start] of [
+  [2, 'resume', 'Carry on'], [3, 'ease', 'Run easy for 2 to 3'], [4, 'ease', 'Run easy for 2 to 3'],
+  [5, 'ease', 'Run easy for 3 to 4'], [6, 'ease', 'Run easy for 3 to 4'],
+  [7, 'ease', 'Run easy for as many'], [9, 'ease', 'Run easy for as many'], [10, 'ease', 'Run easy for as many'],
+  [11, 'revise', 'Don’t rejoin'], [14, 'revise', 'Don’t rejoin'], [21, 'revise', 'Don’t rejoin'],
+  [27, 'revise', 'Don’t rejoin'], [28, 'revise', 'Don’t rejoin'], [60, 'revise', 'Don’t rejoin']
 ]) {
   test(`Gap of ${days} days`, () => {
     const result = gap(days)
     assert.equal(result.level, level)
-    assert.equal(result.cost?.low, low)
-    assert.equal(result.cost?.high, high)
-    assert.equal(result.lines.some(line => line.includes('almost 10%')), days === 21)
+    assert.ok(result.advice[0].startsWith(start))
+    assert.equal(result.advice.some(line => line.includes('Pfitzinger')), days >= 7 && days < 10)
+    assert.match(result.advice.at(-1), /doctor/)
+    assert.equal(result.cost?.low, days < 7 ? undefined : days < 14 ? 4.25 : 5)
+    assert.equal(result.cost?.high, days < 7 ? undefined : days < 14 ? 4.25 : 8)
+    assert.equal(result.study.some(line => line.includes('almost 10%')), days >= 21 && days <= 27)
   })
 }
+
+test('Race timing changes guidance for 7 to 10 days', () => {
+  for (const days of [7, 10]) {
+    assert.equal(gap(days, 6).level, 'revise')
+    assert.match(gap(days, 6).advice.at(-2), /slower goal/)
+    assert.equal(gap(days, 7).level, 'ease')
+    assert.equal(gap(days, null).level, 'ease')
+  }
+  assert.equal(gap(6, 6).level, 'ease')
+  assert.equal(gap(11, null).level, 'revise')
+})
 
 test('Race window, optional goal and rounding', () => {
   assert.equal(gap(10, 9).level, 'ease')

@@ -97,14 +97,14 @@ input:disabled { background: #F1F4F9; color: var(--muted); cursor: default }
 .cell {
   display: grid;
   text-align: center;
-  grid-template-rows: auto 82px 42px auto;
+  grid-template-rows: auto 82px 64px auto;
   padding: 5px 2px;
   border-radius: 7px;
   font-size: 15px;
   color: var(--muted);
 }
 .cell strong, .type { color: var(--ink); font-weight: 600 }
-.type, .row select { text-transform: capitalize }
+.type::first-letter, .row select { text-transform: capitalize }
 .status { display: block; font-size: 14px; color: #A33210 }
 .changed { outline: 2px solid var(--coral); background: #FFF5EE }
 .missed {
@@ -125,12 +125,13 @@ button { width: auto; background: var(--dark); color: white; border: 0; padding:
 button:hover { background: var(--ink) }
 #feedback { margin-left: 10px; font-size: 16px }
 #gap label + label { margin-top: 16px }
+#gap h3 { margin: 20px 0 0 }
 #gap p { margin: 12px 0 }
 .rules, footer { max-width: 850px; margin: 34px auto }
 .rules li { border-bottom: 1px solid #D6DFEC; padding: 8px 0; scroll-margin-top: 16px }
 .rules li:target { background: var(--pale) }
 .rules strong { font: 700 18px Dosis, sans-serif; margin-right: 8px }
-.rules span, .rules a { font-size: 16px; white-space: nowrap; margin-left: 6px }
+.rules span, .rules a { font-size: 16px; margin-left: 6px }
 .rules span { color: var(--muted); background: var(--line); padding: 3px 8px; border-radius: 6px }
 @media (max-width: 1040px) {
   main { max-width: 710px }
@@ -148,7 +149,7 @@ button:hover { background: var(--ink) }
   select, input { padding: 5px 3px }
   .strip { grid-template-columns: 1fr; gap: 4px }
   .cell {
-    grid-template-columns: 34px 1fr 72px 64px;
+    grid-template-columns: 34px 1fr 96px 64px;
     grid-template-rows: auto;
     align-items: center;
     text-align: left;

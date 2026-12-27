@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rework your running week after a missed workout or see how to return to training after a break of up to 60 days.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="data:,">
   <title>Missed a Workout? Rework Your Training Week</title>
@@ -17,7 +18,7 @@
     <p class="intro">Mark what you missed to see how your week can shift, or check how to return after a longer break. You can read the rules behind every change below.</p>
     <div id="tool" role="radiogroup" aria-label="Time away from training">
       <label><input type="radio" name="mode" value="week" checked>I missed a session this week</label>
-      <label><input type="radio" name="mode" value="gap">I was off for a week or more</label>
+      <label><input type="radio" name="mode" value="gap">I was off for several days or more</label>
     </div>
     <section id="week" class="workspace" aria-label="Training week">
       <div class="editor">
@@ -46,22 +47,24 @@
       </div>
       <div class="result">
         <div id="guidance" aria-live="polite"></div>
-        <p><a href="https://us.humankinetics.com/blogs/excerpt/what-to-do-when-your-marathon-training-gets-interrupted">Return to training guidance</a></p>
+        <p><a href="https://us.humankinetics.com/blogs/excerpt/what-to-do-when-your-marathon-training-gets-interrupted">Pfitzinger and Douglas, Human Kinetics</a></p>
+        <p><a href="https://www.outsideonline.com/running/training/marathon/how-to-adjust-your-training-schedule-for-conflicts-and-injury/">Hansons coaches, Outside</a></p>
         <p><a href="https://doi.org/10.3389/fspor.2022.1096124">Feely, Smyth, Caulfield and Lawlor (2023)</a> studied 292,323 recreational marathon runners on Strava.</p>
       </div>
     </section>
     <section class="rules">
       <h2>The rules</h2>
       <ol>
-        <li id="R1"><strong>R1</strong> Let missed easy sessions, strength sessions and rest days go. <a href="https://trainright.com/what-to-do-if-you-missed-training/">Source</a></li>
-        <li id="R2"><strong>R2</strong> If you’re ill or injured, skip missed sessions and turn your first remaining workout into an easy session of up to 45 minutes if it was hard. <span>Our choice</span></li>
-        <li id="R3"><strong>R3</strong> Skip missed sessions in the last two weeks before your race. <a href="https://aitrainingplan.app/en/tools/calculators/training-load/">Source</a></li>
-        <li id="R4"><strong>R4</strong> Bring back at most one key session, choosing long before tempo before intervals. <span>Our choice</span></li>
-        <li id="R5"><strong>R5</strong> Replace the earliest available easy day or, failing that, a rest day, keeping hard sessions apart and at least one day off. <a href="https://www.outsideonline.com/running/training/marathon/how-to-adjust-your-training-schedule-for-conflicts-and-injury/">Source</a></li>
-        <li id="R6"><strong>R6</strong> If there’s no slot, a long run can replace intervals or tempo when neither neighbouring day is hard. <span>Our choice</span></li>
-        <li id="R7"><strong>R7</strong> Let the missed workout go if no day fits. <a href="https://trainright.com/what-to-do-if-you-missed-training/">Source</a></li>
-        <li id="R8"><strong>R8</strong> Keep the weekly total within the plan by cutting the moved session in five-minute steps and skipping it if less than half remains. <span>Our choice</span></li>
+        <li id="R1"><strong>Rule 1</strong> Let missed easy sessions and strength sessions go. <a href="https://trainright.com/what-to-do-if-you-missed-training/">CTS</a></li>
+        <li id="R2"><strong>Rule 2</strong> If you’re ill or injured, skip missed sessions and turn your first remaining workout into an easy session of up to 45 minutes if it was hard. <span>Our choice</span></li>
+        <li id="R3"><strong>Rule 3</strong> Skip missed sessions in the last two weeks before your race. <a href="https://aitrainingplan.app/en/tools/calculators/training-load/">Training Load Optimizer</a></li>
+        <li id="R4"><strong>Rule 4</strong> Bring back at most one key session, choosing a long run before tempo before intervals. <span>Our choice</span></li>
+        <li id="R5"><strong>Rule 5</strong> Replace the earliest available easy day or, failing that, a rest day, keeping hard sessions apart and at least one day off. <a href="https://www.outsideonline.com/running/training/marathon/how-to-adjust-your-training-schedule-for-conflicts-and-injury/">Hansons coaches, Outside</a></li>
+        <li id="R6"><strong>Rule 6</strong> If there’s no slot, a long run can replace intervals or tempo when neither neighbouring day is hard. <span>Our choice</span></li>
+        <li id="R7"><strong>Rule 7</strong> Let the missed workout go if no day fits. <a href="https://trainright.com/what-to-do-if-you-missed-training/">CTS</a></li>
+        <li id="R8"><strong>Rule 8</strong> The weekly total never goes above your plan. A moved session takes over a day, it is never added on top. <span>Our choice</span></li>
       </ol>
+      <p>The tool sees Monday to Sunday only. If next Monday is a hard day, don’t move anything to Sunday.</p>
     </section>
     <footer>This tool fixes one week with fixed rules. <a href="https://aitrainingplan.app/">AI Training Plan</a> is designed to adapt your plan using your training data.</footer>
   </main>
