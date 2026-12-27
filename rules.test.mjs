@@ -62,7 +62,7 @@ test('R6 replaces intervals before tempo for a missed long run', () => {
   const result = plan({week: [week[6], week[2], week[3], week[2], week[1], week[2], week[6]], today: 1, missed: [0]})
   assert.deepEqual(result.move, {from: 0, to: 4, replaced: 'intervals'})
   assert.equal(result.notes[0].ruleId, 'R6')
-  assert.equal(result.notes[0].text, 'Monday’s long run takes Friday, and Friday’s intervals are dropped. No easy or rest day was free next to easy days.')
+  assert.equal(result.notes[0].text, 'Monday’s long run takes Friday, and Friday’s intervals are dropped. No easy or rest day was available away from hard sessions.')
 })
 
 test('R7 leaves Sunday long alone when Saturday was missed', () => {

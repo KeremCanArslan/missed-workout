@@ -1,4 +1,9 @@
-import {names, types, labels, replanWeek, assessGap} from './rules.js'
+import {names, types, replanWeek, assessGap} from './rules.js'
+
+const labels = {
+  rest: 'Rest', easy: 'Easy', long: 'Long run',
+  tempo: 'Tempo', intervals: 'Intervals', strength: 'Strength'
+}
 
 const get = id => document.getElementById(id)
 function element(tag, text = '', className = '') {
@@ -63,17 +68,19 @@ function readNumber(input) {
 function strip(title, sessions, days, peak) {
   const chart = element('div', '', 'strip')
   sessions.forEach(({type, minutes}, i) => {
-    const status = days[i].status
+    const status = title === 'Planned' && days[i].status === 'changed' ? 'kept' : days[i].status
     const cell = element('div', '', 'cell ' + status)
     const track = element('div', '', 'track')
     const bar = element('div', '', 'bar ' + type)
     bar.style.setProperty('--size', 100 * minutes / peak + '%')
     track.append(bar)
-    const detail = element('span', labels[type], 'type')
+    const missedOnly = status === 'missed' && title === 'Reworked'
+    const detail = element('span', missedOnly ? '' : labels[type], 'type')
     if (status === 'missed' || status === 'changed') {
       detail.append(element('span', status === 'missed' ? 'Missed' : 'Changed', 'status'))
     }
-    cell.append(element('strong', names[i].slice(0, 3)), track, detail, element('span', minutes + ' min'))
+    cell.append(element('strong', names[i].slice(0, 3)), track, detail)
+    if (type !== 'rest' && !missedOnly) cell.append(element('span', minutes + ' min', 'minutes'))
     chart.append(cell)
   })
   return [element('h2', title), chart]
@@ -114,8 +121,12 @@ function updateWeek() {
     ...strip('Reworked', result.week, result.days, peak),
     element('p', total, 'total'), list
   )
-  copyText = ['Reworked week', ...result.week.map((s, i) =>
-    `${names[i]}: ${labels[s.type]}, ${s.minutes} min (${result.days[i].status})`), total].join('\n')
+  copyText = ['Reworked week', ...result.week.map(({type, minutes}, i) => {
+    const status = result.days[i].status
+    if (status === 'missed') return `${names[i]}: Missed`
+    const duration = type === 'rest' ? '' : `, ${minutes} min`
+    return `${names[i]}: ${labels[type]}${duration} (${status})`
+  }), total].join('\n')
   get('feedback').textContent = ''
 }
 

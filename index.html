@@ -15,7 +15,7 @@
   <a class="skip" href="#tool">Skip to the tool</a>
   <main>
     <h1>Missed a Workout? Rework Your Training Week</h1>
-    <p class="intro">Mark what you missed to see how your week can shift, or check how to return after a longer break. You can read the rules behind every change below.</p>
+    <p class="intro">Mark what you missed to see how your week can shift, or check how to return after a longer break. You can read the rules behind every change below.<br>The example shows a missed Thursday tempo. Change it to your own week.</p>
     <div id="tool" role="radiogroup" aria-label="Time away from training">
       <label><input type="radio" name="mode" value="week" checked>I missed a session this week</label>
       <label><input type="radio" name="mode" value="gap">I was off for several days or more</label>
@@ -24,7 +24,7 @@
       <div class="editor">
         <div class="fields">
           <label>Today is<select id="today" name="today"></select></label>
-          <label>Weeks to race<input id="race" name="race" type="number" min="0" step="any" placeholder="Optional"><span class="error"></span></label>
+          <label>Weeks to race (optional)<input id="race" name="race" type="number" min="0" step="any"><span class="error"></span></label>
           <label>Why<select id="reason" name="reason">
             <option value="life">Life got in the way</option>
             <option value="ill">Ill or injured</option>
@@ -42,7 +42,7 @@
     <section id="gap" class="workspace" aria-label="Longer break" hidden>
       <div class="editor">
         <label>Days off<input id="off" name="off" type="number" min="1" max="60" value="7" required><span class="error"></span></label>
-        <label>Weeks to race<input id="gapRace" name="gapRace" type="number" min="0" max="30" placeholder="Optional"><span class="error"></span></label>
+        <label>Weeks to race (optional)<input id="gapRace" name="gapRace" type="number" min="0" max="30"><span class="error"></span></label>
         <label>Marathon goal time (h:mm, optional)<input id="goal" name="goal" placeholder="4:00" autocomplete="off"><span class="error"></span></label>
       </div>
       <div class="result">
@@ -57,7 +57,7 @@
       <ol>
         <li id="R1"><strong>Rule 1</strong> Let missed easy sessions and strength sessions go. <a href="https://trainright.com/what-to-do-if-you-missed-training/">CTS</a></li>
         <li id="R2"><strong>Rule 2</strong> If you’re ill or injured, skip missed sessions and turn your first remaining workout into an easy session of up to 45 minutes if it was hard. <span>Our choice</span></li>
-        <li id="R3"><strong>Rule 3</strong> Skip missed sessions in the last two weeks before your race. <a href="https://aitrainingplan.app/en/tools/calculators/training-load/">Training Load Optimizer</a></li>
+        <li id="R3"><strong>Rule 3</strong> In the last two weeks before a race nothing is moved. <span>Our choice</span> The <a href="https://aitrainingplan.app/en/tools/calculators/training-load/">Training Load Optimizer</a> tapers in the same two weeks.</li>
         <li id="R4"><strong>Rule 4</strong> Bring back at most one key session, choosing a long run before tempo before intervals. <span>Our choice</span></li>
         <li id="R5"><strong>Rule 5</strong> Replace the earliest available easy day or, failing that, a rest day, keeping hard sessions apart and at least one day off. <a href="https://www.outsideonline.com/running/training/marathon/how-to-adjust-your-training-schedule-for-conflicts-and-injury/">Hansons coaches, Outside</a></li>
         <li id="R6"><strong>Rule 6</strong> If there’s no slot, a long run can replace intervals or tempo when neither neighbouring day is hard. <span>Our choice</span></li>

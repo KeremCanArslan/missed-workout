@@ -100,11 +100,9 @@ export function replanWeek({week, missed, today, weeksToRace, reason}) {
       const day = names[to]
       if (rule === 'R6') {
         const verb = replaced === 'intervals' ? 'are' : 'is'
-        let why = 'No easy or rest day was free next to easy days.'
-        if (rest !== undefined) why = 'Your last rest day needs to stay free.'
-        else if (revised[to - 1]?.type !== 'easy' || revised[to + 1]?.type !== 'easy') {
-          why = 'No easy or rest day was available away from hard sessions.'
-        }
+        const why = rest !== undefined
+          ? 'Your last rest day needs to stay free.'
+          : 'No easy or rest day was available away from hard sessions.'
         note(to, rule, `${session} takes ${day}, and ${sessionName(to)} ${verb} dropped. ${why}`)
       } else {
         const reason = replaced === 'rest' ? `${day} was a rest day and` : `${sessionName(to)} makes room, and`

@@ -54,7 +54,7 @@ a:hover { color: var(--ink) }
 }
 .editor, .result { padding: 26px }
 .result { border-left: 1px solid var(--line) }
-.fields { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 10px; margin-bottom: 22px }
+.fields { display: grid; align-items: end; grid-template-columns: 1fr 1fr 1.3fr; gap: 10px; margin-bottom: 22px }
 label, .headings { font-size: 16px; font-weight: 500; color: var(--muted) }
 label { display: block; min-width: 0 }
 label > input:not([type=radio]), label > select { margin-top: 5px }
@@ -97,14 +97,13 @@ input:disabled { background: #F1F4F9; color: var(--muted); cursor: default }
 .cell {
   display: grid;
   text-align: center;
-  grid-template-rows: auto 82px 64px auto;
+  grid-template-rows: auto 134px 64px 1.45em;
   padding: 5px 2px;
   border-radius: 7px;
   font-size: 15px;
   color: var(--muted);
 }
 .cell strong, .type { color: var(--ink); font-weight: 600 }
-.type::first-letter, .row select { text-transform: capitalize }
 .status { display: block; font-size: 14px; color: #A33210 }
 .changed { outline: 2px solid var(--coral); background: #FFF5EE }
 .missed {
@@ -120,6 +119,7 @@ input:disabled { background: #F1F4F9; color: var(--muted); cursor: default }
 .strength { background: #A7DAD4 }
 .missed .bar { opacity: .6 }
 .total { padding: 10px 14px; background: var(--pale); font-weight: 600; border-radius: 8px; margin: 0 }
+#comparison li:first-child { min-height: 3lh }
 ul, ol { padding: 0; list-style: none; margin: 12px 0 }
 button { width: auto; background: var(--dark); color: white; border: 0; padding: 12px 20px; font-weight: 600 }
 button:hover { background: var(--ink) }
@@ -127,11 +127,11 @@ button:hover { background: var(--ink) }
 #gap label + label { margin-top: 16px }
 #gap h3 { margin: 20px 0 0 }
 #gap p { margin: 12px 0 }
-.rules, footer { max-width: 850px; margin: 34px auto }
+.rules, footer { max-width: 850px; margin: 34px 0 }
 .rules li { border-bottom: 1px solid #D6DFEC; padding: 8px 0; scroll-margin-top: 16px }
 .rules li:target { background: var(--pale) }
 .rules strong { font: 700 18px Dosis, sans-serif; margin-right: 8px }
-.rules span, .rules a { font-size: 16px; margin-left: 6px }
+.rules span, .rules a { font-size: 16px; line-height: inherit }
 .rules span { color: var(--muted); background: var(--line); padding: 3px 8px; border-radius: 6px }
 @media (max-width: 1040px) {
   main { max-width: 710px }
@@ -147,16 +147,20 @@ button:hover { background: var(--ink) }
   .row { grid-template-columns: 1fr 1.35fr 64px 46px; gap: 4px; font-size: 15px }
   .headings { font-size: 14px }
   select, input { padding: 5px 3px }
+  #comparison li:first-child { min-height: 5lh }
   .strip { grid-template-columns: 1fr; gap: 4px }
   .cell {
-    grid-template-columns: 34px 1fr 96px 64px;
+    grid-template-columns: 34px minmax(0, 1fr) 108px 67px;
     grid-template-rows: auto;
     align-items: center;
     text-align: left;
     min-height: 36px;
     padding: 4px;
   }
-  .cell > span:last-child { text-align: right }
+  .type, .minutes { white-space: nowrap }
+  .status { display: inline; margin-left: 4px }
+  .status:only-child { margin-left: 0 }
+  .minutes { text-align: right }
   .track { border-bottom: 0; border-left: 2px solid #CBD6E6; justify-content: start; align-items: center; height: 20px }
   .bar { height: 16px; width: var(--size); border-radius: 0 4px 4px 0 }
 }
